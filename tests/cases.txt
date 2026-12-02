@@ -1,0 +1,37 @@
+# name | dis.ex arguments (each line is one run; all use the test settings in run_tests.sh)
+lo_F2_1m              -process 1m      -corr lo   -observable F2   -isolate_channel quark
+lo_F3_lp1m3m          -process lp_1m3m -corr lo   -observable F3   -isolate_channel quark
+nlo_F2_1m_quark       -process 1m      -corr nlo  -observable F2   -isolate_channel quark
+nlo_FL_1m_gluon       -process 1m      -corr nlo  -observable FL   -isolate_channel gluon
+nlo_F2_lp0m2m_quark   -process lp_0m2m -corr nlo  -observable F2   -isolate_channel quark
+nlo_F2_lp1m3m_gluon   -process lp_1m3m -corr nlo  -observable F2   -isolate_channel gluon
+nnlo_F2_1m_nsq        -process 1m      -corr nnlo -observable F2   -isolate_channel nsq
+nnlo_FL_1m_nsqb       -process 1m      -corr nnlo -observable FL   -isolate_channel nsqb
+nnlo_F3_1m_ps         -process 1m      -corr nnlo -observable F3   -isolate_channel ps
+nnlo_F2_1m_gluon      -process 1m      -corr nnlo -observable F2   -isolate_channel gluon
+nnlo_F2_1m_all        -process 1m      -corr nnlo -observable F2   -isolate_channel all
+nnlo_F2_0m_quark      -process 0m      -corr nnlo -observable F2   -isolate_channel quark
+nnlo_FL_0m_gluon      -process 0m      -corr nnlo -observable FL   -isolate_channel gluon
+nnlo_F2_lp1m3m_nsq    -process lp_1m3m -corr nnlo -observable F2   -isolate_channel nsq
+nnlo_F2_lp0m2m_gluon  -process lp_0m2m -corr nnlo -observable F2   -isolate_channel gluon
+nnlo_F2_2m_quark      -process 2m      -corr nnlo -observable F2   -isolate_channel quark
+nnlo_F2_3m_quark      -process 3m      -corr nnlo -observable F2   -isolate_channel quark
+nnlo_F2_1m_mu2        -process 1m      -corr nnlo -observable F2   -isolate_channel gluon -xmuR 2 -xmuF 2
+nnlo_F2_1m_scale1     -process 1m      -corr nnlo -observable F2   -isolate_channel gluon -scale_choice 1
+nnlo_F2_1m_nh0        -process 1m      -corr nnlo -observable F2   -isolate_channel gluon -nh_eval 0
+nnlo_F2_1m_zgt1       -process 1m      -corr nnlo -observable F2   -isolate_channel nsq -myQ2 1.5 -mc 1.5
+nnlo_F2_1m_withas     -process 1m      -corr nnlo -observable F2   -isolate_channel nsqb -imode_with_as 1
+nlo_F2_1m_ckm0        -process 1m      -corr nlo  -observable F2   -isolate_channel quark -withCKM 0
+nlo_F2_1m_iso         -process 1m      -corr nlo  -observable F2   -isolate_channel quark -isoscalar_correction -target_Z 26 -target_A 56
+nlo_F2_1m_myxr        -process 1m      -corr nlo  -observable F2   -isolate_channel quark -myxbj -1 -myxr 0.0013
+xs_nnlo_1m            -process 1m      -corr nnlo -observable xsec -isolate_channel all -ecoll 16.632 -units pb -myxbj 0.1446 -myQ2 20
+xs_nnlo_1m_mpold      -process 1m      -corr nnlo -observable xsec -isolate_channel all -ecoll 16.632 -units pb -myxbj 0.1446 -myQ2 20 -cgl_mp_consistent false
+int_lo_1m             -process 1m      -corr lo   -observable xsec -myQ2 -1 -myxbj -1 -ecoll 8 -Q2min 1 -units pb
+int_nlo_1m            -process 1m      -corr nlo  -observable xsec -myQ2 -1 -myxbj -1 -ecoll 8 -Q2min 1 -units pb
+int_nlo_1m_Q2         -process 1m      -corr nlo  -observable F2   -myxbj -1 -myQ2 20 -ecoll 30
+nnlo_F2_1m_quark      -process 1m      -corr nnlo -observable F2   -isolate_channel quark
+nnlo_F3_3m_quark      -process 3m      -corr nnlo -observable F3   -isolate_channel quark
+nnlo_FL_1m_mu05       -process 1m      -corr nnlo -observable FL   -isolate_channel gluon -xmuR 0.5 -xmuF 0.5
+xs_nlo_1m             -process 1m      -corr nlo  -observable xsec -ecoll 16.632 -units fb -myxbj 0.1446 -myQ2 20
+int_nlo_1m_mpoff      -process 1m      -corr nlo  -observable xsec -myQ2 -1 -myxbj -1 -ecoll 8 -Q2min 1 -cgl_mp_consistent false
+nlo_F2_1m_numeric     -proc_id 4 -imode 1 -corr nlo -isolate_channel quark

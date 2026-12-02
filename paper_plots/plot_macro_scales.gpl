@@ -1,0 +1,172 @@
+###
+#Fi = "F2"
+#Q2 = "25"
+outfile = "test.tex"
+###
+
+#see projects/kvbf/kplot/
+set terminal cairolatex pdf standalone font ",14" size 13cm, 11cm
+set out outfile
+
+set multiplot layout 2,1
+set lmargin at screen 0.08
+set rmargin at screen 0.97
+set bmargin at screen 0.3
+
+###
+
+set grid
+
+if (Fi eq "F2") {
+   myFi = "F_2"
+   set yrange [-0.1:2]
+   set ytics 0.5
+} else if (Fi eq "FL") {
+   myFi = "F_L"
+   set yrange [-0.1:0.7]
+   set ytics 0.2
+} else if (Fi eq "F3") {
+   myFi = "x^\{\\mathrm\{bj\}\} F_3"
+   set yrange [-0.1:2]
+   set ytics 0.5
+}  
+
+file='out_'.Fi.'_all_scales_Q2_'.Q2.'.dat'
+
+max(x,y) = (x>=y) ? x : y
+min(x,y) = (x<=y) ? x : y
+maxx(x,y,z) = (max(x,y)>=z) ? max(x,y) : z
+minn(x,y,z) = (min(x,y)<=z) ? min(x,y) : z
+
+#lo1m -> 7
+#lo2m -> 22
+#lo3m -> 37
+#nlo1m -> 52
+#nlo2m -> 67
+#nlo3m -> 82
+#nnlo0m -> 97
+#nnlo1m -> 112
+#nnlo2m -> 127
+#nnlo3m -> 142
+
+if (putalpha eq "yes"){
+# LO
+n1a = 1   # Series 1 (7, 22, 37...)
+n1b = 1   # Series 2 (9, 24, 39...)
+n1c = 1   # Series 3 (11, 26, 41...)
+
+# NLO -> asontwopi [Q = 2.5, 5, 10
+n2a = 0.0434169   # Series 1 (52, 67, 82...)
+n2b = 0.0338054   # Series 2 (54, 69, 84...)
+n2c = 0.0277999   # Series 3 (56, 71, 86...)
+
+## old asontwopi nf=3
+#n2a = 0.0390408
+#n2b = 0.0311676
+#n2c = 0.0260458
+
+# NNLO
+n3a = n2a**2   # Series 1 (97, 112, 127, 142...)
+n3b = n2b**2   # Series 2 (99, 114, 129, 144...)
+n3c = n2c**2   # Series 3 (101, 116, 131, 146...)
+} else {
+n1a = 1; n1b = 1; n1c = 1;
+n2a = 1; n2b = 1; n2c = 1;
+n3a = 1; n3b = 1; n3c = 1;
+}
+
+mult(x) = \
+  (x < 52) ? ( (int(x)%15 == 7) ? n1a : ((int(x)%15 == 9) ? n1b : n1c) ) : \
+  (x <= 96)? ( (int(x)%15 == 7) ? n2a : ((int(x)%15 == 9) ? n2b : n2c) ) : \
+             ( (int(x)%15 == 7) ? n3a : ((int(x)%15 == 9) ? n3b : n3c) )
+
+c(x) = column(x)*mult(x)
+#
+max_gen(i, x) = (i == 1) ? maxx(c(x), c(x+2), c(x+4)) : \
+                           maxx(c(x)   + sum[k=1:i-1] c(x + (k*15)), \
+                                c(x+2) + sum[k=1:i-1] c(x + (k*15) + 2), \
+                                c(x+4) + sum[k=1:i-1] c(x + (k*15) + 4))
+#
+min_gen(i, x) = (i == 1) ? minn(c(x), c(x+2), c(x+4)) : \
+                           minn(c(x)   + sum[k=1:i-1] c(x + (k*15)), \
+                                c(x+2) + sum[k=1:i-1] c(x + (k*15) + 2), \
+                                c(x+4) + sum[k=1:i-1] c(x + (k*15) + 4))
+
+sum_i(i, x) = (i == 1) ? c(x) : \
+                           c(x) + sum[k=1:i-1] c(x + (k*15))
+
+##
+
+myyellow="#ecbf41"
+myyellow="#228B22"
+myblue="#2e8ece"
+myblue="#ecbf41"
+myred = "#b31a54"
+myblack="#000000"
+
+set style fill transparent solid 0.4
+
+set style line 11  lt 1 lc rgb myblue   lw 6
+set style line 13 dashtype 1  lt 1 lc rgb myblue   lw 1
+
+set style line 21 lt 2 lc rgb myyellow   lw 6
+set style line 23 dashtype 1 lt 1  lc rgb myyellow   lw 1
+
+set style line 31 lt 2 lc rgb myred   lw 6
+set style line 33  lt 3 dashtype 1 lc rgb myred   lw 1
+
+set log x
+set format x ''
+
+set title '\Large $'.myFi.'^{W^+}$' offset 0,0.5
+
+##
+
+norm=2;
+col0 = 7;
+
+set key spacing 1.5
+#set key top right Left reverse
+
+plot file using ($6):(min_gen(1,col0)/norm):(max_gen(1,col0)/norm) \
+      with filledcurves fillstyle pattern 7 border ls 13 title 'LO', \
+      file using ($6):(sum_i(1,col0)/norm) w l ls 11 lw 3 title '', \
+      file using ($6):(sum_i(1,col0+2)/norm) w l ls 11 title '', \
+      file using ($6):(sum_i(1,col0+4)/norm) w l ls 11 lw 3 title '',\
+     file using ($6):(min_gen(6,col0)/norm):(max_gen(6,col0)/norm) \
+      with filledcurves fillstyle transparent solid 0.2 border ls 23 title 'NLO', \
+      file using ($6):(sum_i(6,col0)/norm) w l ls 21 lw 3 title '', \
+      file using ($6):(sum_i(6,col0+2)/norm) w l ls 21 title '', \
+      file using ($6):(sum_i(6,col0+4)/norm) w l ls 21 lw 3 title '', \
+     file using ($6):(min_gen(10,col0)/norm):(max_gen(10,col0)/norm) \
+      with filledcurves fillstyle transparent solid 0.3 border ls 33 title 'NNLO', \
+      file using ($6):(sum_i(10,col0)/norm) w l ls 31 lw 3 title '', \
+      file using ($6):(sum_i(10,col0+2)/norm) w l ls 31 title '', \
+      file using ($6):(sum_i(10,col0+4)/norm) w l ls 31 lw 3 title ''
+
+set tmargin at screen 0.3
+set bmargin at screen 0.15
+
+set format x '\large $%g$' 
+set xlabel '\Large $x^{\mathrm{bj}}$' offset 0,-0.5
+
+set title ''
+set ytics 0.5
+set mytics 5
+set yrange [0.4:1.4]
+
+plot file using ($6):(min_gen(1,col0)/sum_i(6,col0+2)):(max_gen(1,col0)/sum_i(6,col0+2)) \
+      with filledcurves fillstyle pattern 7 border ls 13 title '', \
+      file using ($6):(sum_i(1,col0)/sum_i(6,col0+2)) w l ls 11 lw 3 title '', \
+      file using ($6):(sum_i(1,col0+2)/sum_i(6,col0+2)) w l ls 11 title '', \
+      file using ($6):(sum_i(1,col0+4)/sum_i(6,col0+2)) w l ls 11 lw 3 title '',\
+     file using ($6):(min_gen(6,col0)/sum_i(6,col0+2)):(max_gen(6,col0)/sum_i(6,col0+2)) \
+      with filledcurves fillstyle transparent solid 0.2 border ls 23 title '', \
+      file using ($6):(sum_i(6,col0)/sum_i(6,col0+2)) w l ls 21 lw 3 title '', \
+      file using ($6):(sum_i(6,col0+2)/sum_i(6,col0+2)) w l ls 21 title '', \
+      file using ($6):(sum_i(6,col0+4)/sum_i(6,col0+2)) w l ls 21 lw 3 title '', \
+     file using ($6):(min_gen(10,col0)/sum_i(6,col0+2)):(max_gen(10,col0)/sum_i(6,col0+2)) \
+      with filledcurves fillstyle transparent solid 0.4 border ls 33 title '', \
+      file using ($6):(sum_i(10,col0)/sum_i(6,col0+2)) w l ls 31 lw 3 title '', \
+      file using ($6):(sum_i(10,col0+2)/sum_i(6,col0+2)) w l ls 31 title '', \
+      file using ($6):(sum_i(10,col0+4)/sum_i(6,col0+2)) w l ls 31 lw 3 title ''

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Usage: ./configure --cfg=FILE
+# Reads KEY=VALUE lines from FILE (FC, FFLAGS, LHAPDF; other keys are ignored) and writes makefile.inc.
+cfg=nsc-mc.cfg
+for a in "$@"; do
+  case "$a" in
+    --cfg=*) cfg="${a#--cfg=}" ;;
+    -h|--help) sed -n '2,3p' "$0"; exit 0 ;;
+    *) echo "unknown option $a"; exit 1 ;;
+  esac
+done
+[ -f "$cfg" ] || { echo "configuration file $cfg not found"; exit 1; }
+get() { sed -n "s/^$1=//p" "$cfg" | tail -1 | sed "s/^'//; s/'\$//"; }
+FC=$(get FC); FFLAGS=$(get FFLAGS); LHAPDF=$(get LHAPDF)
+: "${FC:=gfortran}" "${FFLAGS:=-O3 -ffree-line-length-1000}"
+[ -n "$LHAPDF" ] || { echo "LHAPDF path missing in $cfg"; exit 1; }
+cat > makefile.inc <<EOI
+FC = $FC
+FFLAGS = $FFLAGS
+LHAPDF = $LHAPDF
+EOI
+echo "configured from $cfg:"; cat makefile.inc

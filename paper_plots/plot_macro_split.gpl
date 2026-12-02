@@ -1,0 +1,107 @@
+#see projects/kvbf/kplot/
+set terminal cairolatex pdf standalone font ",14" size 13cm, 10cm
+set out outfile
+
+if (ord eq "lo") {
+   myord = "(0)"
+} else if (ord eq "nlo") {
+    myord = "(1)"
+} else if (ord eq "nnlo") {
+    myord = "(2)"
+} else {
+    string = "defaultstring"
+}
+
+if (Fi eq "F2") {
+   myFi = "F_2"
+} else if (Fi eq "FL") {
+   myFi = "F_L"
+} else if (Fi eq "F3") {
+  myFi = "x^\{\\mathrm\{bj\}\} F_3"
+}  
+
+max(x,y) = (x>=y) ? x : y
+min(x,y) = (x<=y) ? x : y
+maxx(x,y,z) = (max(x,y)>=z) ? max(x,y) : z
+minn(x,y,z) = (min(x,y)<=z) ? min(x,y) : z
+
+#myBinSize=50.0
+#NHi=1
+file1=Fi.'_'.ord.'_'.ch.'_Q2_25.dat'
+file2=Fi.'_'.ord.'_'.ch.'_Q2_100.dat'
+file3=Fi.'_'.ord.'_'.ch.'_Q2_1000.dat'
+file4=Fi.'_'.ord.'_'.ch.'_Q2_10000.dat'
+
+set style fill transparent solid 0.5 noborder
+#set multiplot layout 2,1
+# set lmargin at screen 0.25
+# set rmargin at screen 0.90
+# set bmargin at screen 0.38
+#set bmargin at screen 0.50
+
+#set lmargin at screen 0.19
+#set rmargin at screen 0.97
+#set bmargin at screen 0.15
+set bmargin at screen 0.18
+set tmargin at screen 0.85
+
+myyellow="#ffcc00"
+mygreen="#009933"
+myblue="#0000cc"
+myred="#FF0000"
+myblack="#000000"
+
+set style line 11 lt 1 lc black lw 4
+set style line 13 dashtype 2  lt 1 lc black lw 6
+
+set style line 21 lt 1 lc rgb "blue" lw 4
+set style line 23 dashtype 2 lt 1 lc rgb "blue" lw 6
+
+set style line 31 lt 1 lc rgb "green" lw 4
+set style line 33 dashtype 2 lt 1 lc rgb "green" lw 6
+
+set style line 41 lt 1 lc rgb "red" lw 4
+set style line 43 dashtype 2 lt 1 lc rgb "red" lw 6
+
+#-----------------------------------------------------------
+#x-axis
+set log x
+set xlabel '\Large $x^{\mathrm{bj}}$' offset 0,-0.5
+
+#y-axis
+
+set title '\Large $'.myFi.'^{W^+,'.myord.'}$' offset 0,0.5
+#set ylabel '\large Quark 1$m$' offset -2
+
+set key spacing 1.8
+if (!exists("key_coord")) {
+    key_coord = "0.9, 0.95"
+}
+if (!exists("key_pos")) {
+    key_pos = "top right Left reverse"
+}
+set key at graph @key_coord
+set key @key_pos
+
+#us vs previous
+norm=2;
+
+if (numcomp == 2) {
+plot file1 using ($17):($8/norm) w l ls 11 title '$Q^2=25~\mathrm{GeV}^2$', \
+     file1 using ($17):($18/norm) w l ls 13 title '', \
+     file2 using ($17):($8/norm) w l ls 21 title '$Q^2=100~\mathrm{GeV}^2$', \
+     file2 using ($17):($18/norm) w l ls 23 title '', \
+     file3 using ($17):($8/norm) w l ls 31 title '$Q^2=1000~\mathrm{GeV}^2$', \
+     file3 using ($17):($18/norm) w l ls 33 title '', \
+     file4 using ($17):($8/norm) w l ls 41 title '$Q^2=10000~\mathrm{GeV}^2$', \
+     file4 using ($17):($18/norm) w l ls 43 title ''
+} else if (numcomp ==3) {
+plot file1 using ($17):(($8 + $18)/norm) w l ls 11 title '$Q^2=25~\mathrm{GeV}^2$', \
+     file1 using ($17):($28/norm) w l ls 13 title '', \
+     file2 using ($17):(($8 + $18)/norm) w l ls 21 title '$Q^2=100~\mathrm{GeV}^2$', \
+     file2 using ($17):($28/norm) w l ls 23 title '', \
+     file3 using ($17):(($8 + $18)/norm) w l ls 31 title '$Q^2=1000~\mathrm{GeV}^2$', \
+     file3 using ($17):($28/norm) w l ls 33 title '', \
+     file4 using ($17):(($8 + $18)/norm) w l ls 41 title '$Q^2=10000~\mathrm{GeV}^2$', \
+     file4 using ($17):($28/norm) w l ls 43 title ''
+}

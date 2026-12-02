@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "ccdis-massive-nnlo"
+version: "1.3.0"
+date-released: "2026-12-02"
+license: GPL-3.0-or-later
+authors:
+  - given-names: Fabrizio
+    family-names: Caola
+  - given-names: Giulio
+    family-names: Gambuti
+  - given-names: Martin
+    family-names: Link
+preferred-citation:
+  type: article
+  title: "Analytic results for heavy-quark contributions to charged-current DIS at NNLO"
+  authors:
+    - given-names: Fabrizio
+      family-names: Caola
+    - given-names: Giulio
+      family-names: Gambuti
+    - given-names: Martin
+      family-names: Link
+  identifiers:
+    - type: other
+      value: "arXiv:2606.21702"
