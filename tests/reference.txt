@@ -1,4 +1,4 @@
-# name result error  (v1.4.0 + input fixes, built with -ffp-contract=off)
+# name result error  (v1.4.1, built with -ffp-contract=off)
 int_lo_1m 1.2108728108423958E-002 3.5738730247983335E-005
 int_nlo_1m 4.3591126464356112E-004 3.8857353493409956E-005
 int_nlo_1m_mpoff 4.2937123011027763E-004 3.9401994960224362E-005

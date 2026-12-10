@@ -153,7 +153,7 @@ The modules `src/coeff/mod_sqrtmast_classical.f90`, `mod_tg1_series.f90`, `mod_t
 
 ## Version history
 
-**Unreleased**: input fixes reported by Juan Rojo.
+**v1.4.1** (2026-12-10): input fixes reported by Juan Rojo.
 - `-pdf`: set names were truncated to 30 characters without a warning, which could silently load a different set
   (e.g. `NNPDF40_nnlo_pch_as_01180_nf_3_<suffix>` loaded `NNPDF40_nnlo_pch_as_01180_nf_3`). Flag values now take up
   to 200 characters, and a longer value (command line or `-f` file) stops with an error.
