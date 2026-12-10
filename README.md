@@ -1,7 +1,7 @@
 # ccdis-massive-nnlo
 
 Monte Carlo (Vegas) code for charged-current deep-inelastic scattering with a massive quark in the final state,
-up to NNLO in QCD, i.e. charm production in neutrino DIS. It uses the analytic NNLO massive coefficient functions of
+up to NNLO in QCD, i.e. charm production in neutrino and antineutrino DIS. It uses the analytic NNLO massive coefficient functions of
 
 > F. Caola, G. Gambuti, M. Link, *Analytic results for heavy-quark contributions to charged-current DIS at NNLO*,
 > arXiv:2606.21702.
@@ -46,15 +46,18 @@ Unknown flags are an error. An example, the NNLO correction to the reduced cross
          -pdf CT14nnlo_NF3 -alphas_from_pdf 1 -scale_choice 0 -withCKM 1 -units pb
 ```
 
-- `-process` selects what is computed. All processes have W+ exchange and an incoming neutrino. The labels count
-  the massive quark lines, as in the paper:
-  - `1m`: one massive quark, nu N -> c + X with nf = 3; the main process and the default.
+- `-process` selects what is computed. The labels count the massive quark lines, as in the paper:
+  - `1m`: one massive quark, nu N -> c + X (nubar N -> cbar + X) with nf = 3; the main process and the default.
   - `0m`: the massive-quark virtual correction to massless CC DIS (nf = 4).
   - `2m`, `3m`: the NNLO two-mass and three-mass contributions.
   - `lp_1m3m`, `lp_0m2m`: Bluemlein's leading-power NNLO coefficients (H-type and L-type), the small-mass
     approximations of 1m + 3m and of 0m + 2m.
 - `-corr lo|nlo|nnlo` returns the correction of that order alone, not the cumulative sum.
 - `-observable F2|FL|F3|xsec`: F2, F_L, F3 or the reduced cross section.
+- `-beam nu|nubar`: incoming neutrino (W+ exchange, the default) or antineutrino (W- exchange), for every process.
+  For the antineutrino the PDFs are charge-conjugated (q <-> qbar; gluon and pure-singlet luminosities are
+  unchanged) and F3 changes sign, F3^{W-} = -F3^{W+}(q <-> qbar), Eqs. (6.4)-(6.10) of arXiv:2606.21702. The
+  reduced cross section has -y(2-y) x F3 for the antineutrino, Eq. (2.13).
 - The old numeric forms `-proc_id 1..6` and `-imode 1..4` are still accepted.
 - `-myxbj`/`-myxr` and `-myQ2` fix a kinematic point. Without them the full (x, Q²) phase space is integrated.
 - `-ecoll` is the true hadronic sqrt(s) = sqrt(m_p² + m_e² + 2 m_p E).
@@ -146,6 +149,11 @@ The modules `src/coeff/mod_sqrtmast_classical.f90`, `mod_tg1_series.f90`, `mod_t
 - RV, RR and T_q2 are accurate to ≤ 1e-9 for 1 − x ≥ 1e-4. Their accuracy degrades very close to threshold.
 
 ## Version history
+
+**Unreleased**
+- `-beam nu|nubar`: antineutrino beams (W- exchange) for all processes and observables (see Run). The default
+  `-beam nu` is unchanged bit for bit; with `-gridfile auto` antineutrino grids get the suffix `_nubar`.
+- `tests/cases.txt`: antineutrino cases.
 
 **v1.3.0** (2026-12-02): no external polylogarithm library; LHAPDF is the only dependency.
 - No external polylogarithm library: the GPLs of z alone (formerly HandyG) come from `mod_zgpl` (series at small z,

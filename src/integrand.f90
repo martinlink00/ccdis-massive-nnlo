@@ -105,6 +105,9 @@ contains
   !-- myint(0:2): 0 delta, 1 regular + plus, 2 minus the plus part (endpoint subtraction).
   !-- F2/FL/F3 carry the factor 2 of the neutrino-DIS convention (LO quark coefficient 2 delta), i.e. they are
   !-- twice the values plotted in arXiv:2606.21702.
+  !-- Antineutrino (W-): the PDFs are charge-conjugated in get_pdf and F3 changes sign, F3^{W-} = -F3^{W+}(q <-> qbar)
+  !-- (Eqs. (6.4)-(6.10) of arXiv:2606.21702). In the reduced cross section this sign cancels against the lepton-side
+  !-- sign of the y(2-y) x F3 term, Eq. (2.13), so the xsec formula is the same for both beams.
   subroutine get_myint(imode,xr,Q2,c2,cL,c3,myint)
     integer, intent(in) :: imode
     real(dp), intent(in) :: xr,Q2,c2(-1:1,1,nlumi),cL(-1:1,1,nlumi),c3(-1:1,1,nlumi)
@@ -118,7 +121,7 @@ contains
        myint_tmp = two * xr * cL
        units = one
     case(3) !-- F3
-       myint_tmp = two * xr * c3
+       myint_tmp = two * xr * beam_sign * c3
        units = one
     case(4) !-- reduced cross section; y = Q2/(x (s - mp^2)) (s with -cgl_mp_consistent false)
        if (cgl_mp_consistent) then
@@ -157,7 +160,8 @@ contains
     jac = abs(log(xr_min))*2*xx
   end subroutine get_xr
 
-  !-- PDFs f(x)/x from LHAPDF; optional isospin average over target_Z protons and target_A - target_Z neutrons
+  !-- PDFs f(x)/x from LHAPDF; optional isospin average over target_Z protons and target_A - target_Z neutrons;
+  !-- q <-> qbar for an incoming antineutrino, so that the luminosities of respdf become their charge conjugates
   subroutine get_pdf(muf,xi,f)
     real(dp), intent(in)  :: muf,xi
     real(dp), intent(out) :: f(-6:6)
@@ -171,6 +175,7 @@ contains
        f(-1) = (target_Z*fdb + (target_A-target_Z)*fub)/target_A
        f(-2) = (target_Z*fub + (target_A-target_Z)*fdb)/target_A
     endif
+    if (ibeam.eq.2) f = f(6:-6:-1)
     f = max(f, zero)
   end subroutine get_pdf
 
@@ -182,7 +187,8 @@ contains
     pref = (get_alphas(mur)/twopi)**iord * units
   end function prefactor
 
-  !-- coefficient functions res(1:nlumi) times the luminosities at momentum fraction xi
+  !-- coefficient functions res(1:nlumi) times the luminosities at momentum fraction xi (as labelled here for a
+  !-- neutrino; for an antineutrino get_pdf has swapped q and qbar)
   function respdf(muf,xi,res)
     real(dp), intent(in) :: muf, xi, res(nlumi)
     real(dp) :: respdf, f(-6:6), lumi(nlumi), ckm2

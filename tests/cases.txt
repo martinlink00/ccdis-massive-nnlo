@@ -35,3 +35,7 @@ nnlo_FL_1m_mu05       -process 1m      -corr nnlo -observable FL   -isolate_chan
 xs_nlo_1m             -process 1m      -corr nlo  -observable xsec -ecoll 16.632 -units fb -myxbj 0.1446 -myQ2 20
 int_nlo_1m_mpoff      -process 1m      -corr nlo  -observable xsec -myQ2 -1 -myxbj -1 -ecoll 8 -Q2min 1 -cgl_mp_consistent false
 nlo_F2_1m_numeric     -proc_id 4 -imode 1 -corr nlo -isolate_channel quark
+nb_nlo_F3_1m_quark    -process 1m      -corr nlo  -observable F3   -isolate_channel quark -beam nubar
+nb_nnlo_F3_1m_all     -process 1m      -corr nnlo -observable F3   -isolate_channel all   -beam nubar
+nb_nnlo_F2_0m_quark   -process 0m      -corr nnlo -observable F2   -isolate_channel quark -beam nubar
+nb_xs_nnlo_1m         -process 1m      -corr nnlo -observable xsec -isolate_channel all -ecoll 16.632 -units pb -myxbj 0.1446 -myQ2 20 -beam nubar

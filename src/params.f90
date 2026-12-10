@@ -24,6 +24,10 @@ module mod_params
   !-- names of -process (proc_id 1..6) and -observable (imode 1..4)
   character(7), parameter, public :: process_name(6) = ['0m     ','lp_1m3m','lp_0m2m','1m     ','2m     ','3m     ']
   character(4), parameter, public :: observable_name(4) = ['F2  ','FL  ','F3  ','xsec']
+  !-- -beam: incoming neutrino (W+ exchange) or antineutrino (W-); beam_sign = +1 or -1
+  character(5), parameter, public :: beam_name(2) = ['nu   ','nubar']
+  integer, public, save :: ibeam
+  real(dp), public, save :: beam_sign
   integer, public, save :: alphas_from_pdf, isolate_channel, my_iord
   character(30), public, save :: corr
   real(dp), public, save :: costh_c, sinth_c, sinth_c_in
@@ -73,6 +77,7 @@ contains
     imode = name_index(string_val_opt('-observable','xsec'),observable_name,'-observable')
     i = int_val_opt('-imode',0)            !-- old numeric form
     if (i.ne.0) imode = i
+    ibeam = name_index(string_val_opt('-beam','nu'),beam_name,'-beam')
     withCKM  = int_val_opt('-withCKM',1)
     imode_with_as = int_val_opt('-imode_with_as',0)
     myQ2  = real_val_opt('-myQ2',-1._dp)
@@ -199,8 +204,10 @@ contains
     endif
     mq      = mc
     msq_eff = (imass*mq)**2
+    beam_sign = one
+    if (ibeam.eq.2) beam_sign = -one
 
-    !-- normalisation of the reduced cross section (incoming neutrino, N_pol = 1)
+    !-- normalisation of the reduced cross section (incoming (anti)neutrino, N_pol = 1)
     c_cv = sqrt2/four/sw
     c_ca = c_cv
     calN2L = c_cv**2+c_ca**2
@@ -215,6 +222,7 @@ contains
     character(16) :: chs
     tmpfile = 'dis'
     tmpfile = trim(tmpfile)//'_'//trim(process_name(proc_id))//'_'//trim(corr)//'_'//trim(observable_name(imode))
+    if (ibeam.eq.2) tmpfile = trim(tmpfile)//'_nubar'
     if (isolate_channel.ne.0) then
        write(chs,'(I0)') isolate_channel
        tmpfile = trim(tmpfile)//'_ch'//trim(chs)
@@ -244,7 +252,7 @@ contains
     write(idev,*) '                 0m: massive-quark virtual correction to massless CC DIS (nf=4)'
     write(idev,*) '                 2m, 3m: NNLO 2-mass / 3-mass contributions'
     write(idev,*) '                 lp_1m3m, lp_0m2m: Bluemlein leading-power NNLO coefficients (H-type, L-type)'
-    write(idev,*) '                 (all processes: W+ exchange, incoming neutrino)'
+    write(idev,*) ' -beam nu        nu: incoming neutrino (W+ exchange), nubar: antineutrino (W-), all processes'
     write(idev,*) ' -corr lo        lo, nlo or nnlo: the correction of that order alone'
     write(idev,*) ' -observable xsec  F2, FL, F3 or xsec (reduced cross section)'
     write(idev,*) ' -imode_with_as 0  F2/FL/F3: 1 multiplies by (as/2pi)^order'
@@ -285,7 +293,7 @@ contains
   subroutine print_params(outdev)
     integer, intent(in) :: outdev
     write(outdev,*) '# process = ', trim(process_name(proc_id)), '  corr = ', trim(corr), &
-         '  observable = ', trim(observable_name(imode))
+         '  observable = ', trim(observable_name(imode)), '  beam = ', trim(beam_name(ibeam))
     write(outdev,*) '# imode_with_as = ', imode_with_as, '  isolate_channel = ', isolate_channel
     write(outdev,*) '# sqrt(s) = ', sqrt(sh), '  Q2min = ', Q2min, '  cgl_mp_consistent = ', cgl_mp_consistent
     write(outdev,*) '# mc = ', mc, '  scale_choice = ', scale_choice, '  xmuR = ', xmuR, '  xmuF = ', xmuF
