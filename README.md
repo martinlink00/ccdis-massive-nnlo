@@ -150,7 +150,7 @@ The modules `src/coeff/mod_sqrtmast_classical.f90`, `mod_tg1_series.f90`, `mod_t
 
 ## Version history
 
-**Unreleased**
+**v1.4.0** (2026-12-10): antineutrino beams.
 - `-beam nu|nubar`: antineutrino beams (W- exchange) for all processes and observables (see Run). The default
   `-beam nu` is unchanged bit for bit; with `-gridfile auto` antineutrino grids get the suffix `_nubar`.
 - `tests/cases.txt`: antineutrino cases.
