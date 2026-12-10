@@ -78,21 +78,20 @@ contains
     mur = max(mc,mu*xmur)
     muf = max(mc,mu*xmuf)
 
+    !-- no Q2min cut here: it is the lower limit of the Q2 integration (get_Q2) and does not apply to -myQ2
     kin = zero
-    if (Q2.ge.Q2min) then
-       call get_ci(my_iord,proc_id,xrh,Q2,1,[mur],c2,cL,c3)
-       call get_myint(imode,xr,Q2,c2,cL,c3,myint)
-       pref = prefactor(mur, my_iord)
-       if (imode.le.3 .and. imode_with_as.eq.0) pref = one
-       !-- delta term and plus-distribution endpoint subtraction
-       if (doPSreg) then
-          kin(1) = pref*respdf(muf,xr,myint(0,1,:)+myint(2,1,:)*wgt_plus)*wgt
-       else
-          kin(1) = pref*respdf(muf,xr,myint(0,1,:))*wgt
-       endif
-       !-- regular and plus terms
-       if (doPSreg .and. xrh.ge.xr) kin(2) = pref*respdf(muf,xr/xrh,myint(1,1,:))*wgt_reg
+    call get_ci(my_iord,proc_id,xrh,Q2,1,[mur],c2,cL,c3)
+    call get_myint(imode,xr,Q2,c2,cL,c3,myint)
+    pref = prefactor(mur, my_iord)
+    if (imode.le.3 .and. imode_with_as.eq.0) pref = one
+    !-- delta term and plus-distribution endpoint subtraction
+    if (doPSreg) then
+       kin(1) = pref*respdf(muf,xr,myint(0,1,:)+myint(2,1,:)*wgt_plus)*wgt
+    else
+       kin(1) = pref*respdf(muf,xr,myint(0,1,:))*wgt
     endif
+    !-- regular and plus terms
+    if (doPSreg .and. xrh.ge.xr) kin(2) = pref*respdf(muf,xr/xrh,myint(1,1,:))*wgt_reg
 
     f = sum(kin(1:2))
     if (is_nan(f)) then

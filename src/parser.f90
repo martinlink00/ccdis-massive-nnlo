@@ -1,12 +1,14 @@
 ! Command-line options -flag value (or -flag / -noflag for logicals), optionally from a file (-f file, one
 ! "-flag value" per line, # comments) that the command line overrides. Every command-line argument must be used.
+! A value longer than strlen characters is an error, never truncated.
 module mod_parser
   use mod_types
+  use mod_consts_dp, only: strlen
   implicit none
   private
   public :: command_line, log_val_opt, string_val_opt, int_val_opt, real_val_opt, log_val_opt_witharg
   public :: ta_CheckAllArgsUsed, parse_file
-  integer, parameter :: max_arg_len = 180, max_line_len = 600, max_args = 100
+  integer, parameter :: max_arg_len = strlen, max_line_len = 600, max_args = 100
   logical, allocatable, save :: argsused(:)
   character(max_arg_len), save :: file_name(max_args), file_value(max_args)
   integer, save :: nfile = 0
@@ -48,12 +50,13 @@ contains
     character(len=*), intent(in) :: opt
     character(len=max_arg_len), intent(out) :: val
     logical, intent(out) :: found
-    integer :: i
+    integer :: i, n
     found = .false.
     i = argpos(opt)
     if (i > 0) then
        if (i == command_argument_count()) stop 'option without value: '//trim(opt)
-       call get_command_argument(i+1, val)
+       call get_command_argument(i+1, val, n)
+       if (n > max_arg_len) stop 'value too long (more than 200 characters): '//trim(opt)
        argsused(i+1) = .true.
        found = .true.
        return
@@ -156,12 +159,14 @@ contains
     do
        read(idev,'(A)',iostat=io) line
        if (io /= 0) exit
+       if (len_trim(line) == max_line_len) stop 'line too long in the options file'
        line = adjustl(line)
        if (line(1:1) == '#' .or. line == '') cycle
        nfile = nfile+1
        if (nfile > max_args) stop 'too many lines in the options file'
        k = scan(line,' ')
        file_name(nfile) = line(1:k-1)
+       if (len_trim(adjustl(line(k+1:))) > max_arg_len) stop 'value too long (more than 200 characters) in the options file'
        file_value(nfile) = adjustl(line(k+1:))
        k = scan(file_value(nfile),'#')
        if (k > 0) file_value(nfile) = file_value(nfile)(1:k-1)

@@ -45,7 +45,7 @@ module mod_params
 
   !-- cuts, PDFs, output
   real(dp), public, save :: Q2min
-  character(30), public, save :: pdfset
+  character(strlen), public, save :: pdfset
   integer, public, save :: pdfmem
   real(dp), public, save :: units
   real(dp), public, save :: buff, onet
@@ -118,7 +118,7 @@ contains
        stop
     end select
     !-- cuts, output
-    Q2min = real_val_opt('-Q2min',4._dp)
+    Q2min = real_val_opt('-Q2min',1._dp)
     str_units = trim(string_val_opt('-units','pb'))
     if (str_units=='fb') then
        units = GeVtoFb
@@ -264,7 +264,7 @@ contains
     write(idev,*) ' -myQ2 -1        fixed Q2 (integrated over if < 0)'
     write(idev,*) ' -myxbj -1       fixed Bjorken x; internally xr = xbj*(1+mc^2/Q2)'
     write(idev,*) ' -myxr -1        fixed xr (alternative to -myxbj)'
-    write(idev,*) ' -Q2min 4        lower Q2 cut'
+    write(idev,*) ' -Q2min 1        lower limit of the Q2 integration (not used with -myQ2)'
     write(idev,*) ' -cgl_mp_consistent true  s - mp^2 instead of s in y, xr_min and Q2max (xsec)'
     write(idev,*) ' -buff 1e-8      distance of the integration variables from 0 and 1'
     write(idev,*) ''

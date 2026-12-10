@@ -26,7 +26,7 @@ tests/run_tests.sh -j 8     # needs the LHAPDF set NNPDF40_nnlo_pch_as_01180_nf_
 
 `nsc-mc-macos.cfg` is an example for macOS/arm64 with Homebrew gfortran. `make clean` removes the build.
 
-The test suite runs 36 short integrations and compares them with `tests/reference.txt`. They cover processes 1–6,
+The test suite runs 42 short integrations and compares them with `tests/reference.txt`. They cover processes 1–6,
 all orders, observables and channels, scale variations, full phase-space integration and the main options. With the
 default flags (`-ffp-contract=off`) and the same compiler the results are identical to the reference. Other
 compilers or libm versions can differ in the last digits, which Vegas amplifies; the relative tolerance is 1e-8
@@ -59,10 +59,13 @@ Unknown flags are an error. An example, the NNLO correction to the reduced cross
   unchanged) and F3 changes sign, F3^{W-} = -F3^{W+}(q <-> qbar), Eqs. (6.4)-(6.10) of arXiv:2606.21702. The
   reduced cross section has -y(2-y) x F3 for the antineutrino, Eq. (2.13).
 - The old numeric forms `-proc_id 1..6` and `-imode 1..4` are still accepted.
-- `-myxbj`/`-myxr` and `-myQ2` fix a kinematic point. Without them the full (x, Q²) phase space is integrated.
+- `-myxbj`/`-myxr` and `-myQ2` fix a kinematic point. Without them the full (x, Q²) phase space is integrated,
+  with Q² ≥ `-Q2min` (default 1 GeV²); a fixed `-myQ2` is not subject to `-Q2min`.
 - `-ecoll` is the true hadronic sqrt(s) = sqrt(m_p² + m_e² + 2 m_p E).
 - `-isolate_channel all|nsq|nsqb|ps|gluon|quark` selects partonic channels.
-- The result is printed at the end of the output (`# Result:`, `# Error:`, `# Chi2/Iteration:`).
+- The result is printed at the end of the output (`# Result:`, `# Error:`, `# Chi2/Iteration:`). At LO at a fixed
+  point the integrand is constant and the error is 0.
+- Flag values (e.g. `-pdf` set names) may be up to 200 characters; longer values are an error.
 
 ## Reproducing the figures of arXiv:2606.21702
 
@@ -149,6 +152,17 @@ The modules `src/coeff/mod_sqrtmast_classical.f90`, `mod_tg1_series.f90`, `mod_t
 - RV, RR and T_q2 are accurate to ≤ 1e-9 for 1 − x ≥ 1e-4. Their accuracy degrades very close to threshold.
 
 ## Version history
+
+**Unreleased**: input fixes reported by Juan Rojo.
+- `-pdf`: set names were truncated to 30 characters without a warning, which could silently load a different set
+  (e.g. `NNPDF40_nnlo_pch_as_01180_nf_3_<suffix>` loaded `NNPDF40_nnlo_pch_as_01180_nf_3`). Flag values now take up
+  to 200 characters, and a longer value (command line or `-f` file) stops with an error.
+- `-Q2min` (default lowered from 4 to 1 GeV²) is only the lower limit of the Q² integration. With a fixed `-myQ2`
+  below it the result was silently 0; now the point is computed.
+- Exact results get error 0: at LO with fixed Q² and x the integrand is constant, and Vegas printed |result|/sqrt(It)
+  as the error. With `-myQ2` and `-myxr` at LO (no integration variable) the integrand is evaluated once.
+- Results are unchanged, except for Q²-integrated runs that relied on the old default `-Q2min 4` (pass `-Q2min 4`
+  to reproduce them). `tests/reference.txt`: error 0 for the LO fixed-point cases, two new cases.
 
 **v1.4.0** (2026-12-10): antineutrino beams.
 - `-beam nu|nubar`: antineutrino beams (W- exchange) for all processes and observables (see Run). The default

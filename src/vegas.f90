@@ -61,6 +61,8 @@ module mod_vegas
   !-- grid and cumulative sums, kept between the warm-up and the final run
   real(dp), save :: grid(ndmx,mxdim), si, si2, swgt, schi
   integer, save :: ndo
+  !-- every iteration so far had zero variance (constant integrand, e.g. LO at a fixed point): the result is exact
+  logical, save :: exact
 
   abstract interface
      function integrand_t(x) result(f)
@@ -73,11 +75,20 @@ module mod_vegas
 contains
 
   !-- warm-up (-vegasIt0, -vegasNc0) and final run (-vegasIt1, -vegasNc1) with the same random sequence;
-  !-- -writegrid writes the grid after the warm-up, -readgrid starts the final run from it
+  !-- -writegrid writes the grid after the warm-up, -readgrid starts the final run from it.
+  !-- ndim = 0 (LO at fixed Q2 and xr): one evaluation, exact.
   subroutine vegas_integrate(ndim, integrand, res, err, chi2)
     integer, intent(in) :: ndim
     procedure(integrand_t) :: integrand
     real(dp), intent(out) :: res, err, chi2
+    real(dp) :: x0(0)
+    if (ndim .eq. 0) then
+       write(6,*) '# no integration variables: one evaluation, no integration error'
+       res = integrand(x0)
+       err = 0.0_dp
+       chi2 = 0.0_dp
+       return
+    endif
     call init_rand(seed)
     if (readgrid) then
        write(6,*) '# reading in vegas grid'
@@ -108,6 +119,7 @@ contains
        grid(1,1:ndim) = 1.0_dp
     end if
     si = 0.0_dp; si2 = 0.0_dp; swgt = 0.0_dp; schi = 0.0_dp
+    exact = .true.
 
     !-- stratification: ng^ndim hypercubes with npg points each, nd grid bins per axis
     nd = ndmx
@@ -197,13 +209,14 @@ contains
           weight = 1.0_dp
        else
           weight = ti2 / tsi
+          exact = .false.
        endif
        si = si + ti * weight
        si2 = si2 + ti2
        swgt = swgt + weight
        schi = schi + ti2 * weight
        avgi = si / swgt
-       if (si2 .le. eps) then
+       if (si2 .le. eps .or. exact) then
           sd = 0.0_dp
           chi2a = 0.0_dp
        else

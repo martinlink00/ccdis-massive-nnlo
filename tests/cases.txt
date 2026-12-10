@@ -39,3 +39,5 @@ nb_nlo_F3_1m_quark    -process 1m      -corr nlo  -observable F3   -isolate_chan
 nb_nnlo_F3_1m_all     -process 1m      -corr nnlo -observable F3   -isolate_channel all   -beam nubar
 nb_nnlo_F2_0m_quark   -process 0m      -corr nnlo -observable F2   -isolate_channel quark -beam nubar
 nb_xs_nnlo_1m         -process 1m      -corr nnlo -observable xsec -isolate_channel all -ecoll 16.632 -units pb -myxbj 0.1446 -myQ2 20 -beam nubar
+lo_F2_1m_myxr         -process 1m      -corr lo   -observable F2   -isolate_channel quark -myxbj -1 -myxr 0.0013
+nlo_F2_1m_Q2belowcut  -process 1m      -corr nlo  -observable F2   -isolate_channel quark -myQ2 3 -Q2min 4

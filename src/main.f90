@@ -7,7 +7,7 @@ program main
   use mod_integrand
   use mod_vegas
   implicit none
-  character(180) :: input_file
+  character(strlen) :: input_file
   integer, parameter :: infile_dev = 77, outdev = 6
   real(dp) :: vg_result, vg_error, vg_chi2
   integer :: ndim
